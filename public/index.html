@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas confessions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* single dark festive theme */
+:root{color-scheme:dark;--bg:#0b2a1f;--card:#123a2b;--line:#2f6b50;--text:#fbf3df;--muted:#b9d3c4;--gold:#f2c566;--red:#c3272b}
+body{margin:0;background:radial-gradient(circle at 50% 0,#1d5a41,var(--bg) 60%) fixed var(--bg);color:var(--text);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2{font-family:'Mountains of Christmas',cursive;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+.lights{display:flex;justify-content:space-around;border-top:3px solid var(--line)}
+.lights i{width:12px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 14px currentColor;animation:twinkle 1.6s ease-in-out infinite}
+.lights i:nth-child(4n+1){color:#ff5a4e}.lights i:nth-child(4n+2){color:var(--gold);animation-delay:.4s}
+.lights i:nth-child(4n+3){color:#4ee08a;animation-delay:.8s}.lights i:nth-child(4n){color:#5ccdf5;animation-delay:1.2s}
+header{text-align:center;padding:26px 16px 8px}
+h1{font-size:clamp(40px,11vw,68px);color:var(--gold);text-shadow:0 4px 0 var(--red);line-height:1.1}
+header p{margin:10px auto 0;max-width:44ch;color:var(--muted)}
+@keyframes twinkle{50%{opacity:.3}}
+</style>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true" id="lights"></div>
+<header>
+<h1>Christmas confessions</h1>
+<p>46 quick questions for the trivia round. No names are asked for, so be honest. Keep it kind.</p>
+</header>
+<style>
+#progress{position:sticky;top:0;z-index:4;background:rgba(11,42,31,.94);border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;justify-content:center;padding:8px 16px}
+#tree{width:54px;height:64px}
+#tree circle{fill:#2f6b50;transition:fill .4s,r .4s}
+#tree circle.on{fill:var(--gold);filter:drop-shadow(0 0 4px var(--gold))}
+#tree circle.on:nth-of-type(3n){fill:#ff5a4e;filter:drop-shadow(0 0 4px #ff5a4e)}
+#count{font-weight:800;font-variant-numeric:tabular-nums}
+</style>
+<div id="progress">
+<svg id="tree" viewBox="0 0 100 120" role="img" aria-label="Tree that lights up as you answer"><path d="M50 4 80 42H66L90 74H72L96 104H4L28 74H10L34 42H20Z" fill="#17603f"/><path d="M42 104h16v14H42z" fill="#7a4a24"/></svg>
+<span id="count" aria-live="polite">0 of 46 answered</span>
+</div>
+<style>
+main{max-width:640px;margin:0 auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;animation:rise .6s ease both}
+.q h2{font-size:27px;line-height:1.2;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:transparent;color:var(--text);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700;transition:transform .2s,background .2s}
+.chips button:hover{transform:translateY(-2px) rotate(-2deg)}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--gold);animation:pop .35s}
+textarea{width:100%;box-sizing:border-box;background:#0b2a1f;color:var(--text);border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;min-height:80px}
+.big{background:var(--gold);color:#23180a;border:0;border-radius:99px;padding:14px 28px;font-weight:800;font-size:18px}
+.big:hover{animation:wiggle .5s}
+#msg{text-align:center;margin:0;color:var(--muted);min-height:1.5em}
+#done{text-align:center;padding:30px 16px}
+#done .gift{font-size:0;width:110px;height:90px;margin:0 auto 16px;border-radius:10px;background:linear-gradient(90deg,transparent 44%,var(--gold) 44% 56%,transparent 56%) var(--red);animation:wiggle 1s 3}
+@keyframes rise{from{transform:translateY(24px);opacity:.2}}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes wiggle{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+</style>
+<main>
+<div id="questions"></div>
+<button class="big" id="send" type="button">Send to Santa</button>
+<p id="msg" role="status"></p>
+<section id="done" hidden><div class="gift" aria-hidden="true"></div><h2>Delivered to Santa</h2><p>Your answers are saved. See you at the Showdown.</p></section>
+<button class="big" id="hostBtn" type="button">&#128274; Show results (Mark only)</button>
+<section id="results"></section>
+</main>
+<script>
+// ---- Questions: all but the last are answered by tapping a name ----
+const NAMES = ["Migo","Lisa","Hakim","Clara","Shady","Kiwi","Perla","Joyce","Karen","Maya","Touta","Armia","Mark"];
+const QUESTIONS = [
+  "Who is always late?",
+  "Who would survive least on a desert island?",
+  "Who has the best taste in music?",
+  "Who takes the longest to reply?",
+  "Who would become famous first?",
+  "Who is the biggest foodie?",
+  "Who would cry at a Christmas movie?",
+  "Who is the best liar?",
+  "Who gets lost even with Maps open?",
+  "Who gives the best advice?",
+  "Who is the biggest drama queen or king?",
+  "Who will get married first?",
+  "Who is most likely to text their ex at 2 AM?",
+  "Who would you trust with your unlocked phone?",
+  "What is the funniest thing someone in this group has said?",
+  "Who falls in love the fastest?",
+  "Who would be the most jealous partner?",
+  "Who would forget their anniversary?",
+  "Who gives great love advice but never follows it?",
+  "Who is most likely to get back with an ex?",
+  "Who would plan the most over-the-top proposal?",
+  "Who would survive longest in a long-distance relationship?",
+  "Who is most likely to have a secret relationship right now?",
+  "Who would your parents approve of the most?",
+  "Who is the biggest flirt?",
+  "Who has the most people in their DMs?",
+  "Who has the boldest dating stories?",
+  "Who is most likely to kiss on a first date?",
+  "Who would ghost someone without blinking?",
+  "Who has the worst taste in partners?",
+  "Who has a crush they'd never admit?",
+  "Who is the most irresponsible with money?",
+  "Who buys the most clothes?",
+  "Who is broke a week after getting paid?",
+  "Who can't resist a sale, even for things they don't need?",
+  "Who would blow a lottery win the fastest?",
+  "Who orders delivery with a full fridge at home?",
+  "Who is most likely to become a millionaire?",
+  "Who would lose their passport at the airport?",
+  "Who packs way too much for a two-day trip?",
+  "Who would miss the flight?",
+  "Who would plan the whole trip down to the minute?",
+  "Who would sleep through the entire road trip?",
+  "Who would you never share a hotel room with?",
+  "Who is most likely to move abroad and never come back?",
+  "Who would take 500 photos and never post them?"
+];
+const OPEN = 14;                 // position of the typed-answer question
+const ORDER = [...QUESTIONS.keys()].filter(i => i !== OPEN).concat(OPEN);  // shown last, O(n)
+const $ = id => document.getElementById(id);
+let answers = {};               // question index -> answer text
+
+// Small helper: build an element with text (never HTML, so answers can't inject code)
+function el(tag, text, cls){ const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; }
+
+// ---- Lights and tree baubles ----
+for(let i = 0; i < 18; i++) $("lights").append(el("i"));
+const SPOTS = [[50,22],[42,36],[60,38],[36,56],[52,52],[66,60],[24,70],[48,70],[72,70],[30,88],[46,94],[62,86],[78,94],[18,97],[50,8]];
+const baubles = SPOTS.map(([x, y]) => {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 5);
+  $("tree").append(c); return c;
+});
+
+// ---- Draft keeping (only on this device) ----
+const save = () => { try{ localStorage.setItem("xmas-draft", JSON.stringify(answers)); }catch(e){} };
+
+function updateProgress(){       // O(n) over the questions
+  const done = Object.values(answers).filter(v => v.trim()).length;
+  $("count").textContent = done + " of " + QUESTIONS.length + " answered";
+  baubles.forEach((b, i) => b.classList.toggle("on", i < Math.floor(done * baubles.length / QUESTIONS.length)));
+}
+
+function render(){
+  $("questions").replaceChildren();
+  $("questions").style.cssText = "display:flex;flex-direction:column;gap:16px";
+  ORDER.forEach((i, n) => {
+    const question = QUESTIONS[i];
+    const card = el("section", "", "q");
+    card.style.animationDelay = Math.min(n, 5) * 0.08 + "s";
+    card.append(el("h2", (n + 1) + ". " + question));
+    if(i === OPEN){
+      const box = el("textarea"); box.id = "open"; box.maxLength = 300; box.value = answers[i] || "";
+      box.setAttribute("aria-label", question);
+      box.oninput = () => { answers[i] = box.value; save(); updateProgress(); };
+      card.append(box);
+    } else {
+      const chips = el("div", "", "chips");
+      NAMES.forEach(name => {
+        const b = el("button", name); b.type = "button";
+        b.setAttribute("aria-pressed", String(answers[i] === name));
+        b.onclick = () => {
+          answers[i] = name; save(); updateProgress();
+          [...chips.children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+        };
+        chips.append(b);
+      });
+      card.append(chips);
+    }
+    $("questions").append(card);
+  });
+  updateProgress();
+}
+
+// ---- Send: one POST to our own server, which only stores tallies (no names, no IPs) ----
+$("send").onclick = async () => {
+  const missing = ORDER.findIndex(i => i !== OPEN && !answers[i]);   // position on screen
+  if(missing >= 0){
+    $("msg").textContent = "Question " + (missing + 1) + " still needs a name.";
+    $("questions").children[missing].scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  $("send").disabled = true; $("msg").textContent = "Sending...";
+  try{
+    const r = await fetch("/api/submit", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({answers: QUESTIONS.map((_, i) => answers[i] || "")})
+    });
+    if(!r.ok) throw new Error("bad status " + r.status);
+    try{ localStorage.setItem("xmas-sent", "1"); localStorage.removeItem("xmas-draft"); }catch(e){}
+    showDone();
+  }catch(e){ $("send").disabled = false; $("msg").textContent = "Couldn't send. Check your connection and tap again."; }
+};
+
+function showDone(){
+  $("questions").hidden = $("send").hidden = true; $("done").hidden = false; $("msg").textContent = "";
+  burst();
+}
+
+// ---- Host results: the server checks the password, the page only displays what it returns ----
+$("hostBtn").onclick = async () => {
+  const out = $("results");
+  const password = prompt("Results password:");
+  if(!password) return;
+  out.replaceChildren(el("p", "Checking..."));
+  try{
+    const r = await fetch("/api/results", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({password})
+    });
+    if(r.status === 401) return out.replaceChildren(el("p", "Wrong password."));
+    if(r.status === 429) return out.replaceChildren(el("p", "Too many tries. Wait a minute."));
+    if(!r.ok) throw new Error("bad status " + r.status);
+    const data = await r.json();                              // {count, tallies:{q:{name:n}}, open:[text]}
+    out.replaceChildren(el("h2", data.count + " replies"));
+    ORDER.forEach(i => {
+      const card = el("section", "", "q"); card.append(el("h2", QUESTIONS[i]));
+      if(i === OPEN){
+        (data.open || []).forEach(t => card.append(el("div", t)));
+        if(!(data.open || []).length) card.append(el("div", "No answers yet."));
+      } else {
+        const rows = Object.entries(data.tallies[i] || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);   // top 3
+        rows.forEach(([name, n]) => card.append(el("div", name + ": " + n)));
+        if(!rows.length) card.append(el("div", "No answers yet."));
+      }
+      out.append(card);
+    });
+  }catch(e){ out.replaceChildren(el("p", "Couldn't load the results. Reload and try again.")); }
+};
+
+// ---- Snow and confetti on one canvas ----
+const cv = $("snow"), ctx = cv.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+addEventListener("resize", resize); resize();
+let bits = Array.from({length: 90}, () => ({x:Math.random()*(innerWidth||1200), y:Math.random()*(innerHeight||800), r:1+Math.random()*3, v:.4+Math.random(), c:"#fff"}));
+function burst(){
+  if(calm) return;                             // no confetti blast when reduce motion is on
+  for(let i = 0; i < 160; i++) bits.push({x:innerWidth/2, y:innerHeight/2, r:3+Math.random()*3, v:-6+Math.random()*8, vx:-6+Math.random()*12, c:["#f2c566","#ff5a4e","#4ee08a","#fff"][i%4]});
+}
+function frame(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(p => !p.vx || p.y < cv.height);        // confetti leaves, snow loops
+  for(const p of bits){
+    if(p.vx){ p.x += p.vx; p.v += .15; } else { p.x += Math.sin(p.y/40)*.4; if(p.y > cv.height) p.y = -5; }
+    p.y += p.v;
+    ctx.fillStyle = p.c; ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+frame();                                      // snow always falls
+
+// ---- Start ----
+(function start(){
+  let sent = false;
+  try{ sent = localStorage.getItem("xmas-sent") === "1"; answers = JSON.parse(localStorage.getItem("xmas-draft")) || {}; }catch(e){ answers = {}; }
+  render();
+  if(sent) showDone();                                        // already sent from this device
+})();
+</script>
+</body>
+</html>

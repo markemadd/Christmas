@@ -1,0 +1,9 @@
+{
+  "name": "christmas-confessions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Anonymous Christmas friend-group survey: static page plus two small API functions",
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  }
+}
