@@ -251,6 +251,7 @@ function build(res){
   QS=PICKS.map(([i,...tt])=>{ const p=podium(res.tallies[i]||{}); while(p.length<3)p.push(["—",0]); return {q:QTEXT[i],w:p.map((x,k)=>[x[0],x[1],x[1]?tt[k]:"…"])}; });
   // Warm-up question before the real ones: a fixed, staged result (no votes shown, not counted in the points)
   QS.unshift({q:"Who is the funniest?",w:[["Armia",0,"Official funniest of the group"],["Mark",0,"Silver medal comedian"],["Shady",0,"Funny only to himself"]]});
+  STATS={}; Object.values(res.tallies).forEach(t=>{ Object.keys(t).forEach(n=>(STATS[n]=STATS[n]||{w:0,s:0,n:0}).n++); groups(t).forEach(([ns],k)=>ns.forEach(n=>{ if(k===0)STATS[n].w++; if(k===1)STATS[n].s++; })); });
   allPts={}; Object.entries(res.tallies).forEach(([i,t])=>groups(t).forEach(([ns,v],k)=>ns.forEach(n=>allPts[n]=(allPts[n]||0)+3-k)));
   window.TOTALQ=Object.keys(res.tallies).length; window.RESP=res.count;
   OPENS=(res.open||[]).slice(); for(let i=OPENS.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [OPENS[i],OPENS[j]]=[OPENS[j],OPENS[i]]; }   // shuffle
@@ -433,6 +434,40 @@ async function reveal(id,name,votes,title,place){
   else{ firework(innerWidth*(place===2?.35:.65),innerHeight*.35,place===2?200:25); sfx.boom(); camWide(1500); await sleep(1300); heroHome(); await sleep(700); }
 }
 
+
+// ---------- the titles ceremony: one title per person, from what they won and where they were nominated ----------
+const TITLES={
+ "Clara":["Oracle of the Group","Best advice in the room. First to the altar."],
+ "Migo":["The Parents' Favourite","Plans the proposal with a choir. Mum and dad already approved."],
+ "Perla":["The Indoor Legend","Would last the least on the island. Wi-Fi range is home."],
+ "Hakim":["Future Headliner","Eight votes say your name goes on the poster."],
+ "Kiwi":["Poker Face","Best liar in the room. Still forgets the anniversary."],
+ "Armia":["The Vault","Trusted with every unlocked phone. Hiding the biggest crush."],
+ "Touta":["The Loyal Detective","Jealous with receipts. Loyal across any distance."],
+ "3assoma":["One-Way Ticket","Ten of twelve see you abroad. Itinerary already done."],
+ "Karen":["The Phantom","Inbox full, replies slow, ghosts without blinking. Great advice though."],
+ "Joyce":["Queen of Clearance","Can't resist a sale. Can't stay awake on a road trip."],
+ "Maya":["The Soft-Hearted Curator","Best playlist. Cries at the movie. Arrives late with the biggest bag."],
+ "Mark":["Prince of Almost","Runner-up again and again. Flirt in chief. The lottery would be gone by Tuesday."],
+ "Lisa":["The Main Character","Boldest stories. Future millionaire. Missing a flight somewhere right now."],
+ "Shady":["Agent of Chaos","Falls fast, spends faster, texts at 2 AM."]
+};
+let STATS={}, titleMode=false, skipOne=false;
+const slt=async ms=>{ const end=Date.now()+ms; while(Date.now()<end&&!skipOne) await sleep(40); };
+async function titlesShow(){
+  titleMode=true; storyOn=true; const el=$("#story"), st=$("#stg2"); el.classList.add("on"); $("#skip").textContent="Tap for the next one"; $("#app").style.opacity=0; hero.style.opacity=0;
+  const order=Object.keys(allPts).filter(n=>TITLES[n]).sort((a,b)=>allPts[a]-allPts[b]);   // lowest points first, the top scorer last
+  const BG=["#0b2a1f","#8f1d21","#14583a","#120a0a","#5e1216"];
+  el.style.background="#050d0a"; st.replaceChildren(kw("Everyone gets","rise"),kw("a title.","slam","gold")); hit(); await slt(2600);
+  for(let i=0;i<order.length;i++){ const n=order[i], s=STATS[n]||{w:0,s:0,n:0}; skipOne=false; st.replaceChildren(); el.style.background=BG[i%BG.length];
+    const nm=kw(n,"slam"); nm.classList.add("num"); nm.style.fontSize="clamp(60px,22vmin,260px)"; nm.style.opacity=1; nm.style.animation="";nm.classList.add("a-slam"); st.appendChild(nm); hit(); await slt(1400);
+    if(!skipOne){ const t=kw(`${s.w} ${s.w===1?"win":"wins"}  ·  ${s.s} runner-up  ·  ${s.n} nominations`,"rise"); t.classList.add("sm"); t.style.opacity=0; st.appendChild(t); tone(300,.3,"sine",.06); await slt(1800); }
+    if(!skipOne){ const ti=kw(TITLES[n][0],"zoom","gold"); st.appendChild(ti); hit(); sfx.chime(); await slt(1500); }
+    if(!skipOne){ const sb=kw(TITLES[n][1],"rise"); sb.classList.add("sm"); sb.style.fontSize="clamp(18px,3.4vmin,40px)"; sb.style.textTransform="none"; sb.style.fontFamily="Nunito,sans-serif"; sb.style.fontWeight="800"; sb.style.maxWidth="900px"; st.appendChild(sb); await slt(99999); }   // wait for a tap
+    st.querySelectorAll(".kw").forEach(k=>k.classList.add("out")); await sleep(300); }
+  el.classList.remove("on"); st.replaceChildren(); $("#skip").textContent="Tap to skip"; titleMode=false; storyOn=false; skipOne=false;
+}
+
 // ---------- show flow ----------
 let qi=0, phase=0, busy=false; const tally={};
 async function next(){
@@ -440,8 +475,8 @@ async function next(){
   if(qi>=QS.length){
     if(OPENS.length&&oi<OPENS.length-1){ oi++; const oa=$("#oa"); if(oi===0){ camWide(800); $("#app").style.opacity=0; hero.style.opacity=0; $("#rays").style.opacity=0; oa.classList.add("on"); oa.querySelector("h2").textContent=QTEXT[14]; oa.querySelector("p").textContent=""; sfx.whoosh(); sleigh(); await sleep(1800); }
       const pp=oa.querySelector("p"); pp.classList.remove("in"); void pp.offsetWidth; pp.textContent=OPENS[oi]; pp.classList.add("in"); sfx.chime(); snowK=3;
-      hint.textContent=oi<OPENS.length-1?"Next answer":"Tap for the final"; hint.style.visibility="visible"; busy=false; return; }
-    $("#oa").classList.remove("on"); await finale(); busy=false; return; }
+      hint.textContent=oi<OPENS.length-1?"Next answer":"Tap for the titles"; hint.style.visibility="visible"; busy=false; return; }
+    $("#oa").classList.remove("on"); await titlesShow(); await finale(); busy=false; return; }
   const Q=QS[qi];
   if(phase===0){ if(!storied){ storied=true; await story(); } resetPodium(); hero.style.opacity=0; $("#tag").textContent=`Question ${qi+1} of ${QS.length} `;
     camTo(center($("#q")),1.35,0); const wait=words(Q.q); sfx.whoosh(); await sleep(wait+300);
@@ -458,8 +493,8 @@ async function finale(){
     rank.slice(1,4).map((r,i)=>`<div class="row" style="animation-delay:${1.4+i*.5}s">${i+2}. ${r[0]} · ${r[1]} points</div>`).join("");
   sfx.fanfare(); setTimeout(sfx.jingle,700); partyTree(9000); sleigh(); cannons(); await fireworks(14,320); setTimeout(()=>confetti(W/2,H,1),0);
 }
-addEventListener("keydown",e=>{ if(!ready)return; if(storyOn){ skipStory=true; return } if(e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight"){e.preventDefault();next()} });
-addEventListener("pointerdown",e=>{ if(!ready||e.target.id==="snd")return; if(storyOn){ skipStory=true; return } next(); });
+addEventListener("keydown",e=>{ if(!ready)return; if(titleMode){ if(e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight"){e.preventDefault();skipOne=true} return } if(storyOn){ skipStory=true; return } if(e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight"){e.preventDefault();next()} });
+addEventListener("pointerdown",e=>{ if(!ready||e.target.id==="snd")return; if(titleMode){ skipOne=true; return } if(storyOn){ skipStory=true; return } next(); });
 
 // ---------- password gate: asks the server for the real results (same endpoint as the results page) ----------
 $("#gate").onsubmit=async e=>{ e.preventDefault(); const err=$("#gerr"); err.textContent="";
