@@ -249,6 +249,8 @@ const label=ns=>ns.length>3?ns.length+"-way tie":ns.reduce((s,n,i,a)=>s+(i?(i===
 function podium(t){ return groups(t).map(([ns,v])=>[label(ns),v]); }
 function build(res){
   QS=PICKS.map(([i,...tt])=>{ const p=podium(res.tallies[i]||{}); while(p.length<3)p.push(["—",0]); return {q:QTEXT[i],w:p.map((x,k)=>[x[0],x[1],x[1]?tt[k]:"…"])}; });
+  // Warm-up question before the real ones: a fixed, staged result (no votes shown, not counted in the points)
+  QS.unshift({q:"Who is the funniest?",w:[["Armia",0,"Official funniest of the group"],["Mark",0,"Silver medal comedian"],["Shady",0,"Funny only to himself"]]});
   allPts={}; Object.entries(res.tallies).forEach(([i,t])=>groups(t).forEach(([ns,v],k)=>ns.forEach(n=>allPts[n]=(allPts[n]||0)+3-k)));
   window.TOTALQ=Object.keys(res.tallies).length; window.RESP=res.count;
   OPENS=(res.open||[]).slice(); for(let i=OPENS.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [OPENS[i],OPENS[j]]=[OPENS[j],OPENS[i]]; }   // shuffle
