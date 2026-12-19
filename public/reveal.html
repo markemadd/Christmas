@@ -437,20 +437,20 @@ async function reveal(id,name,votes,title,place){
 
 // ---------- the titles ceremony: one title per person, from what they won and where they were nominated ----------
 const TITLES={
- "Clara":["Oracle of the Group","Best advice in the room. First to the altar."],
- "Migo":["The Parents' Favourite","Plans the proposal with a choir. Mum and dad already approved."],
- "Perla":["The Indoor Legend","Would last the least on the island. Wi-Fi range is home."],
- "Hakim":["Future Headliner","Eight votes say your name goes on the poster."],
- "Kiwi":["Poker Face","Best liar in the room. Still forgets the anniversary."],
- "Armia":["The Vault","Trusted with every unlocked phone. Hiding the biggest crush."],
- "Touta":["The Loyal Detective","Jealous with receipts. Loyal across any distance."],
- "3assoma":["One-Way Ticket","Ten of twelve see you abroad. Itinerary already done."],
- "Karen":["The Phantom","Inbox full, replies slow, ghosts without blinking. Great advice though."],
- "Joyce":["Queen of Clearance","Can't resist a sale. Can't stay awake on a road trip."],
- "Maya":["The Soft-Hearted Curator","Best playlist. Cries at the movie. Arrives late with the biggest bag."],
- "Mark":["Prince of Almost","Runner-up again and again. Flirt in chief. The lottery would be gone by Tuesday."],
- "Lisa":["The Main Character","Boldest stories. Future millionaire. Missing a flight somewhere right now."],
- "Shady":["Agent of Chaos","Falls fast, spends faster, texts at 2 AM."]
+ "Clara":["The Bouquet Is Hers","Best advice in the group, first to get married. Everyone else: no pressure."],
+ "Migo":["Teta's Favourite","The parents already approved. The proposal has a choir. Pressure is on everyone else."],
+ "Perla":["Would Not Survive","7 of 12 say first one gone on the island. Still convinced it would be fine."],
+ "Hakim":["Famous (Eventually)","8 votes say famous first. Google Maps says it will take 3 hours to get there."],
+ "Kiwi":["The Funny Liar","Best liar in the room, and per the typed answers the funniest. Forgets your anniversary with a straight face."],
+ "Armia":["Trusted, Allegedly","Everyone hands over the unlocked phone. Meanwhile there's a crush that will never be admitted."],
+ "Touta":["Checks Your Last Seen","Most jealous partner, most loyal long-distance, 500 photos nobody will ever see."],
+ "3assoma":["Already Gone","10 of 12 say you're moving abroad. Kisses on the first date, itinerary ready, replies in a week."],
+ "Karen":["Seen 2:14 PM","Gives love advice, ghosts without blinking, replies in 2027. Inbox is still the busiest."],
+ "Joyce":["Main Drama, Side Cart","Biggest drama, biggest bags, asleep before the car starts."],
+ "Maya":["Late But Make It Emotional","Always late, packs the whole house, cries at the trailer. Best playlist though."],
+ "Mark":["Silver Medal Casanova","Runner-up 11 times. Flirts first, thinks later, orders delivery with a full fridge."],
+ "Lisa":["The Plot Thickens","Boldest stories, worst taste in partners, and a secret relationship nobody has confirmed. We have questions."],
+ "Shady":["Mr. 2 AM","Falls in love by Tuesday, texts the ex by Wednesday, broke by Thursday. 8 wins, zero regrets (allegedly)."]
 };
 let STATS={}, titleMode=false, skipOne=false;
 const slt=async ms=>{ const end=Date.now()+ms; while(Date.now()<end&&!skipOne) await sleep(40); };
@@ -458,7 +458,7 @@ async function titlesShow(){
   titleMode=true; storyOn=true; const el=$("#story"), st=$("#stg2"); el.classList.add("on"); $("#skip").textContent="Tap for the next one"; $("#app").style.opacity=0; hero.style.opacity=0;
   const order=Object.keys(allPts).filter(n=>TITLES[n]).sort((a,b)=>allPts[a]-allPts[b]);   // lowest points first, the top scorer last
   const BG=["#0b2a1f","#8f1d21","#14583a","#120a0a","#5e1216"];
-  el.style.background="#050d0a"; st.replaceChildren(kw("Everyone gets","rise"),kw("a title.","slam","gold")); hit(); await slt(2600);
+  el.style.background="#050d0a"; const pr=kw("What happens here, stays here.","rise"); pr.classList.add("sm"); st.replaceChildren(kw("Everyone gets","rise"),kw("a title.","slam","gold"),pr); hit(); await slt(3200);
   for(let i=0;i<order.length;i++){ const n=order[i], s=STATS[n]||{w:0,s:0,n:0}; skipOne=false; st.replaceChildren(); el.style.background=BG[i%BG.length];
     const nm=kw(n,"slam"); nm.classList.add("num"); nm.style.fontSize="clamp(60px,22vmin,260px)"; nm.style.opacity=1; nm.style.animation="";nm.classList.add("a-slam"); st.appendChild(nm); hit(); await slt(1400);
     if(!skipOne){ const t=kw(`${s.w} ${s.w===1?"win":"wins"}  ·  ${s.s} runner-up  ·  ${s.n} nominations`,"rise"); t.classList.add("sm"); t.style.opacity=0; st.appendChild(t); tone(300,.3,"sine",.06); await slt(1800); }
