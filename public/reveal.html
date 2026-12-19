@@ -153,6 +153,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes rbw{from{transform:scaleX(0)}to{transform:none}}
 #story::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,#000000d0 100%);opacity:.5;transition:opacity .18s}
 #story.pulse::after{opacity:1}
+#oa{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:6vw;text-align:center;color:var(--ink)}
+#oa.on{display:flex}#oa h2{font-family:'Mountains of Christmas',cursive;color:var(--gold);font-size:clamp(28px,5vw,60px);margin:0;max-width:900px}
+#oa p{font:800 clamp(26px,5.5vw,64px)/1.25 Nunito,sans-serif;margin:0;max-width:1000px;min-height:2.5em;white-space:pre-line}
+#oa p.in{animation:oain .7s cubic-bezier(.34,1.56,.64,1)}@keyframes oain{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 .nm.tie{font-size:clamp(16px,3vw,34px)!important}
 #gate{position:fixed;inset:0;z-index:50;background:#0b2a1f;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:var(--ink);font-family:'Mountains of Christmas',cursive}
 #gate h1{font-size:clamp(34px,8vw,72px);margin:0;color:var(--gold)}#gate p{font:700 16px Nunito,sans-serif;margin:0;opacity:.8}
@@ -182,6 +186,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 </div></div>
 <div id="cd"></div><div id="flash"></div><canvas id="fx"></canvas>
 <div id="fin"></div>
+<div id="oa"><div class="tag">The last question</div><h2></h2><p dir="auto"></p></div>
 <form id="gate"><h1>Santa's naughty list</h1><p>Enter the results password</p><input id="pw" type="password" autocomplete="off" autofocus><button>Open the show</button><div id="gerr"></div></form>
 <div id="story" aria-hidden="true"><div id="stg2"></div><div id="skip">Tap to skip</div></div>
 <button id="snd" type="button" aria-label="Toggle sound">Sound on</button>
@@ -189,30 +194,64 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NAMES=["Migo","Lisa","Hakim","Clara","Shady","Kiwi","Perla","Joyce","Karen","Maya","Touta","Armia","3assoma","Mark"];
 const QTEXT=["Who is always late?", "Who would survive least on a desert island?", "Who has the best taste in music?", "Who takes the longest to reply?", "Who would become famous first?", "Who is the biggest foodie?", "Who would cry at a Christmas movie?", "Who is the best liar?", "Who gets lost even with Maps open?", "Who gives the best advice?", "Who is the biggest drama queen or king?", "Who will get married first?", "Who is most likely to text their ex at 2 AM?", "Who would you trust with your unlocked phone?", "What is the funniest thing someone in this group has said?", "Who falls in love the fastest?", "Who would be the most jealous partner?", "Who would forget their anniversary?", "Who gives great love advice but never follows it?", "Who is most likely to get back with an ex?", "Who would plan the most over-the-top proposal?", "Who would survive longest in a long-distance relationship?", "Who is most likely to have a secret relationship right now?", "Who would your parents approve of the most?", "Who is the biggest flirt?", "Who has the most people in their DMs?", "Who has the boldest dating stories?", "Who is most likely to kiss on a first date?", "Who would ghost someone without blinking?", "Who has the worst taste in partners?", "Who has a crush they'd never admit?", "Who is the most irresponsible with money?", "Who buys the most clothes?", "Who is broke a week after getting paid?", "Who can't resist a sale, even for things they don't need?", "Who would blow a lottery win the fastest?", "Who orders delivery with a full fridge at home?", "Who is most likely to become a millionaire?", "Who would lose their passport at the airport?", "Who packs way too much for a two-day trip?", "Who would miss the flight?", "Who would plan the whole trip down to the minute?", "Who would sleep through the entire road trip?", "Who would you never share a hotel room with?", "Who is most likely to move abroad and never come back?", "Who would take 500 photos and never post them?"];
-// The show: [question number, title for 1st, title for 2nd, title for 3rd]. Mild -> spicy, biggest landslide last.
+// The show: all 45 voted questions in four blocks (general, money, travel, relationships) and the biggest landslide last: [question number, title 1st, 2nd, 3rd]
 const PICKS=[
  [0,"Ghost of Christmas Late","Fashionably tardy elf","Reindeer on a break"],
- [39,"Santa's sack carrier","Two days, six suitcases","Carry-on criminal"],
- [34,"Black Friday elf","Discount detective","Cart full, wallet empty"],
- [4,"Host of the Christmas special","Red carpet elf","Viral by New Year"],
+ [2,"DJ of the North Pole","Spotify Wrapped hero","Plays the Christmas playlist"],
+ [3,"Left on read until New Year","Typing... for three days","Reply scheduled for 2027"],
+ [5,"Eats the cookies meant for Santa","Second helping specialist","Always asks what's for dinner"],
+ [6,"Cries at the Grinch's ending","Sniffles at the snow scene","Tears at the commercials"],
+ [8,"Follows the star... the wrong one","Lost, but confident","Takes the scenic route, always"],
+ [9,"Wise man of the group","Santa's advice column","Good advice, rarely asked"],
+ [11,"First one down the aisle","Second in line","Bouquet catcher"],
+ [13,"Keeper of all the secrets","Trusted, with side-eye","Probably won't read it"],
  [1,"Meets the volcano first","Needs Wi-Fi to survive","Coconut-opening failure"],
- [10,"Drama queen of the North Pole","Snowflake with a script","Mini Grinch moment"],
+ [4,"Host of the Christmas special","Red carpet elf","Viral by New Year"],
  [7,"Pinocchio's favourite reindeer","Straight face, naughty list","Santa's usual suspect"],
+ [10,"Drama queen of the North Pole","Snowflake with a script","Mini Grinch moment"],
  [44,"One-way ticket","Already packing a carry-on","Everyone else stays"],
+ [31,"Wallet on the naughty list","Spends it before earning it","Balance: Merry Christmas"],
+ [33,"Payday to broke in six days","Rich on the 1st, broke on the 2nd","Counting coins by Friday"],
+ [32,"Closet bigger than the sleigh","Shopping bags for hands","One more jacket won't hurt"],
+ [34,"Black Friday elf","Discount detective","Cart full, wallet empty"],
+ [35,"Buys the sleigh, forgets the gifts","Spent it before it arrived","Castle first, plan later"],
+ [36,"Fridge full, app open","Delivery guy knows the name","Dinner and dessert, ordered"],
+ [37,"First on Santa's rich list","Secretly stacking","Lucky ticket holder"],
+ [38,"Passport? What passport?","Found it in the other bag","Panic at the gate"],
+ [39,"Santa's sack carrier","Two days, six suitcases","Carry-on criminal"],
+ [40,"Boarding at the wrong gate","Runs through the airport","Arrives as the plane leaves"],
+ [41,"Spreadsheet elf","Schedule down to the minute","Has a backup for the backup"],
+ [42,"Sleeping Beauty of the road","Drooling on the window","Out before the engine starts"],
+ [43,"Snores like a sleigh engine","Steals the blanket","Room-sharing risk"],
+ [45,"500 photos, zero posts","Camera roll of mystery","Storage full, again"],
+ [17,"Forgot the date, remembered the gift card","Calendar? What calendar?","Needs a reminder from Santa"],
+ [18,"Dr. Love, not a patient","Advice for everyone but themselves","Takes notes, ignores them"],
+ [20,"Hires a choir and a drone","Rose petals everywhere","Hides the ring in a cookie"],
+ [21,"Loyal even over Wi-Fi","Good signal, good heart","Calls every night"],
+ [22,"Santa knows something","Suspiciously quiet","Secret under the tree"],
+ [23,"The golden child","Mama's favourite","Gets the extra dessert"],
+ [25,"Inbox full of reindeer","Notifications never sleep","DMs open, always"],
  [26,"Main character of every story","Has stories too, won't tell","Footnote in the chapter"],
+ [27,"Mistletoe speedrunner","Doesn't wait for the third date","Closes the deal early"],
+ [28,"Vanishes like Santa","Seen at 2:14, gone by 2:15","Left on read, left in peace"],
+ [29,"Picks the coal every time","Needs better elves","Learning slowly"],
+ [30,"Writes to Santa about it","Denies everything","Blushes at the name"],
  [16,"Checks your story views","Mild suspicion","Just a little concerned"],
  [24,"Mistletoe menace","Santa's wingman","Always under the mistletoe"],
  [19,"Last Christmas, again","Considering it","Just friends, they say"],
  [15,"Falls faster than snow","Catching feelings in transit","Slow burn, finally"],
  [12,"The 2 AM texter","The 2 AM club","Nobody else dared"]
 ];
-let QS=[], allPts={}, ready=false;
+let QS=[], allPts={}, ready=false, OPENS=[], oi=-1;
 // group names by vote count: 1st = top count, 2nd = next count, 3rd = next (ties share a place)
-function podium(t){ const g={}; Object.entries(t).forEach(([n,v])=>(g[v]=g[v]||[]).push(n)); return Object.keys(g).map(Number).sort((a,b)=>b-a).slice(0,3).map(v=>[g[v].sort().reduce((s,n,i,a)=>s+(i?(i===a.length-1?" & ":", "):"")+n,""),v]); }
+function groups(t){ const g={}; Object.entries(t).forEach(([n,v])=>(g[v]=g[v]||[]).push(n)); return Object.keys(g).map(Number).sort((a,b)=>b-a).slice(0,3).map(v=>[g[v].sort(),v]); }
+const label=ns=>ns.length>3?ns.length+"-way tie":ns.reduce((s,n,i,a)=>s+(i?(i===a.length-1?" & ":", "):"")+n,"");
+function podium(t){ return groups(t).map(([ns,v])=>[label(ns),v]); }
 function build(res){
   QS=PICKS.map(([i,...tt])=>{ const p=podium(res.tallies[i]||{}); while(p.length<3)p.push(["—",0]); return {q:QTEXT[i],w:p.map((x,k)=>[x[0],x[1],x[1]?tt[k]:"…"])}; });
-  allPts={}; Object.entries(res.tallies).forEach(([i,t])=>podium(t).forEach(([ns,v],k)=>ns.split(/, | & /).forEach(n=>allPts[n]=(allPts[n]||0)+3-k)));
+  allPts={}; Object.entries(res.tallies).forEach(([i,t])=>groups(t).forEach(([ns,v],k)=>ns.forEach(n=>allPts[n]=(allPts[n]||0)+3-k)));
   window.TOTALQ=Object.keys(res.tallies).length; window.RESP=res.count;
+  OPENS=(res.open||[]).slice(); for(let i=OPENS.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [OPENS[i],OPENS[j]]=[OPENS[j],OPENS[i]]; }   // shuffle
 }
 
 
@@ -396,14 +435,18 @@ async function reveal(id,name,votes,title,place){
 let qi=0, phase=0, busy=false; const tally={};
 async function next(){
   if(busy||!ready)return; busy=true; A(); const hint=$("#hint"); hint.style.visibility="hidden";
-  if(qi>=QS.length){ await finale(); busy=false; return; }
+  if(qi>=QS.length){
+    if(OPENS.length&&oi<OPENS.length-1){ oi++; const oa=$("#oa"); if(oi===0){ camWide(800); $("#app").style.opacity=0; hero.style.opacity=0; $("#rays").style.opacity=0; oa.classList.add("on"); oa.querySelector("h2").textContent=QTEXT[14]; oa.querySelector("p").textContent=""; sfx.whoosh(); sleigh(); await sleep(1800); }
+      const pp=oa.querySelector("p"); pp.classList.remove("in"); void pp.offsetWidth; pp.textContent=OPENS[oi]; pp.classList.add("in"); sfx.chime(); snowK=3;
+      hint.textContent=oi<OPENS.length-1?"Next answer":"Tap for the final"; hint.style.visibility="visible"; busy=false; return; }
+    $("#oa").classList.remove("on"); await finale(); busy=false; return; }
   const Q=QS[qi];
   if(phase===0){ if(!storied){ storied=true; await story(); } resetPodium(); hero.style.opacity=0; $("#tag").textContent=`Question ${qi+1} of ${QS.length} `;
     camTo(center($("#q")),1.35,0); const wait=words(Q.q); sfx.whoosh(); await sleep(wait+300);
     camWide(1900); heroHome(); sfx.whoosh(); sleigh(); await sleep(2000); await reveal("s3",...Q.w[2],3); phase=1; hint.textContent="Next: second place"; }
   else if(phase===1){ await reveal("s2",...Q.w[1],2); phase=2; hint.textContent="Next: the winner"; }
   else if(phase===2){ slot("s2").classList.add("dim"); slot("s3").classList.add("dim"); await reveal("s1",...Q.w[0],1);
-    Q.w.forEach(([n],i)=>tally[n]=(tally[n]||0)+3-i); qi++; phase=0; hint.textContent=qi<QS.length?"Next question":"Tap for the final"; }
+    Q.w.forEach(([n],i)=>tally[n]=(tally[n]||0)+3-i); qi++; phase=0; hint.textContent=qi<QS.length?"Next question":(OPENS.length?"Tap for the last question":"Tap for the final"); }
   hint.style.visibility="visible"; busy=false;
 }
 async function finale(){
