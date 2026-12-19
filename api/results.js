@@ -2,7 +2,7 @@
 // Returns the totals only if the password matches RESULTS_PASSWORD (set in Vercel, never in the code).
 const crypto = require("crypto");
 const redis = require("./_db");
-const { TOTAL, OPEN } = require("./_config");
+const readTallies = require("./_tallies");
 
 // Compare two strings without leaking where they differ (hash first so lengths match)
 function sameSecret(a, b) {
@@ -27,24 +27,9 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: "wrong password" });
   }
 
-  // 3. Read every tally in one round trip, O(TOTAL)
-  const pipe = redis.pipeline();
-  for (let i = 0; i < TOTAL; i++) {
-    if (i !== OPEN) pipe.hgetall("tally:" + i);
-  }
-  pipe.lrange("open", 0, -1);
-  pipe.get("count");
-  const out = await pipe.exec();
-
-  // 4. Put the results back under their question numbers
-  const tallies = {};
-  let k = 0;
-  for (let i = 0; i < TOTAL; i++) {
-    if (i !== OPEN) tallies[i] = out[k++] || {};
-  }
-  const open = out[k++] || [];
-  const count = Number(out[k]) || 0;
+  // 3. Read every tally
+  const data = await readTallies();
 
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ count, tallies, open });
+  res.status(200).json(data);
 };

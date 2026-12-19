@@ -187,7 +187,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 <div id="cd"></div><div id="flash"></div><canvas id="fx"></canvas>
 <div id="fin"></div>
 <div id="oa"><div class="tag">The last question</div><h2></h2><p dir="auto"></p></div>
-<form id="gate"><h1>Santa's naughty list</h1><p>Enter the results password</p><input id="pw" type="password" autocomplete="off" autofocus><button>Open the show</button><div id="gerr"></div></form>
+<form id="gate"><h1>Santa's naughty list</h1><p>Tap to open the show</p><button autofocus>Open the show</button><div id="gerr"></div></form>
 <div id="story" aria-hidden="true"><div id="stg2"></div><div id="skip">Tap to skip</div></div>
 <button id="snd" type="button" aria-label="Toggle sound">Sound on</button>
 <script>
@@ -496,11 +496,11 @@ async function finale(){
 addEventListener("keydown",e=>{ if(!ready)return; if(titleMode){ if(e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight"){e.preventDefault();skipOne=true} return } if(storyOn){ skipStory=true; return } if(e.code==="Space"||e.code==="Enter"||e.code==="ArrowRight"){e.preventDefault();next()} });
 addEventListener("pointerdown",e=>{ if(!ready||e.target.id==="snd")return; if(titleMode){ skipOne=true; return } if(storyOn){ skipStory=true; return } next(); });
 
-// ---------- password gate: asks the server for the real results (same endpoint as the results page) ----------
+// ---------- opening screen: one tap loads the results and unlocks the sound ----------
 $("#gate").onsubmit=async e=>{ e.preventDefault(); const err=$("#gerr"); err.textContent="";
-  try{ const r=await fetch("/api/results",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("#pw").value})});
-    if(r.status===401){ err.textContent="Wrong password"; return } if(r.status===429){ err.textContent="Too many tries, wait a minute"; return } if(!r.ok){ err.textContent="Something went wrong"; return }
-    build(await r.json()); $("#pw").value=""; $("#gate").remove(); ready=true; A(); $("#hint").textContent="Tap or press space to start"; }
+  try{ const r=await fetch("/api/reveal");
+    if(!r.ok){ err.textContent="Something went wrong"; return }
+    build(await r.json()); $("#gate").remove(); ready=true; A(); $("#hint").textContent="Tap or press space to start"; }
   catch(x){ err.textContent="Could not reach the server"; } };
 </script>
 </body>
